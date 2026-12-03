@@ -1,0 +1,91 @@
+# Scenario specification; ROS integration is implemented in the next stage.
+# Offsets are measured along the track heading, not the map's X/Y axes.
+schema_version: 1
+scenario: four_vehicles
+runtime_ready: false
+
+maps:
+  without_obstacles:
+    path_without_extension: src/f1tenth_gym_ros/maps/Zandvoort_map
+    static_obstacles: 0
+    implementation_order: 1
+  with_obstacles:
+    path_without_extension: src/f1tenth_gym_ros/maps/Zandvoort_obstacles
+    static_obstacles: 5
+    implementation_order: 2
+
+formation:
+  reference_pose: [0.0, 0.0, 1.1954730407943466]
+  reference_frame: map
+  longitudinal_spacing_m: 5.0
+  lateral_spacing_m: 1.0
+  positive_lateral_direction: left_of_track_heading
+  minimum_body_to_wall_margin_m: 0.1
+  # Centers: reference + forward*[cos(yaw), sin(yaw)]
+  #                    + left*[-sin(yaw), cos(yaw)].
+  heading: same_direction_for_all_vehicles
+
+controller:
+  algorithm: follow_the_gap
+  parameters_base: src/f1tenth_controller/config/obstacles.yaml
+  primary_speed_scale: 1.0
+  secondary_speed_scale: 0.5
+  speed_policy: shared_secondary_profile_with_independent_clearance_and_corner_limits
+  tuning_status: initial_values_pending_driving_validation
+
+vehicles:
+  - id: ego_racecar
+    role: primary_vehicle
+    color: blue
+    start_offset_m: {forward: 0.0, left: 0.5}
+  - id: opp_racecar
+    role: dynamic_obstacle
+    color: orange
+    start_offset_m: {forward: 5.0, left: 0.5}
+  - id: opp2_racecar
+    role: dynamic_obstacle
+    color: green
+    # This vehicle starts alongside the blue vehicle, in the other column.
+    start_offset_m: {forward: 0.0, left: -0.5}
+  - id: opp3_racecar
+    role: dynamic_obstacle
+    color: purple
+    start_offset_m: {forward: 5.0, left: -0.5}
+
+session:
+  independent_controllers: true
+  independent_lap_counters: true
+  common_start: true
+  lap_reference: each_vehicle_start_gate
+  target_laps_per_vehicle: 10
+  after_target: brake_and_stop_just_beyond_own_finish_gate
+  finished_vehicles_remain_physical_obstacles: true
+  finish_when: all_vehicles_complete_and_stop
+  invalidate_on_collision_of_any_vehicle: true
+  invalidate_on_command_loss_of_any_vehicle: true
+
+acceptance:
+  full_consecutive_laps_per_vehicle: 10
+  collisions_allowed: 0
+  pauses_allowed: false
+  resets_during_attempt_allowed: false
+  timing: simulation_clock
+  overtaking_vehicle: ego_racecar
+  vehicles_to_pass: [opp_racecar, opp2_racecar, opp3_racecar]
+  must_pass_fully_before_primary_finishes: true
+  overtake_verification: visual_observation
+  automatic_overtake_event_recording: false
+
+compatibility:
+  preserve_two_vehicle_launch_and_configuration: true
+  preserve_two_vehicle_readme_instructions_and_videos: true
+  readme_and_lap_displays_language: English
+  recordings_and_exports_location: outside_repository
+
+pending_implementation:
+  - generalize_ros_bridge_and_start_barrier
+  - launch_four_controllers_and_lap_trackers
+  - display_four_vehicle_models_and_sensor_frames
+  - validate_without_obstacles_then_with_five_obstacles
+  - verify_existing_two_vehicle_execution
+  - extend_readme_with_four_vehicle_instructions_and_videos
