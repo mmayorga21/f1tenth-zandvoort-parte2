@@ -12,4 +12,5 @@ setup(name='f1tenth_controller', version='0.1.0', packages=['f1tenth_controller'
       description='Reactive Follow the Gap for Zandvoort', license='MIT',
       entry_points={'console_scripts': ['gap_follower = f1tenth_controller.gap_node:main',
                                         'lap_tracker = f1tenth_controller.lap_node:main',
-                                        'lap_display = f1tenth_controller.lap_display_node:main']})
+                                        'lap_display = f1tenth_controller.lap_display_node:main',
+                                        'trajectory_trails = f1tenth_controller.trajectory_trails_node:main']})

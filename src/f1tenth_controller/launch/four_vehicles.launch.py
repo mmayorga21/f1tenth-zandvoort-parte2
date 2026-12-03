@@ -61,4 +61,13 @@ def launch_nodes(context):
                         ('/sim/status', '/'+vehicle+'/sim/status'),
                         ('/laps/status', '/'+vehicle+'/laps/status'),
                         ('/laps/events', '/'+vehicle+'/laps/events')]))
+    rgb = {'blue': (.3, .57, 1.0), 'orange': (1.0, .57, .1),
+           'green': (.2, .85, .3), 'purple': (.65, .3, .9)}
+    visual = scenario['visualization']
+    actions.append(Node(package='f1tenth_controller', executable='trajectory_trails',
+        name='trajectory_trails', output='screen', parameters=[{
+            'use_sim_time': True, 'vehicle_ids': parameters['vehicle_ids'],
+            'colors': [value for vehicle in scenario['vehicles'] for value in rgb[vehicle['color']]],
+            'track_length_m': visual['track_length_m'],
+            'length_fraction': visual['trail_length_fraction']}]))
     return actions

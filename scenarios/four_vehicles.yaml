@@ -50,6 +50,11 @@ controller:
   speed_policy: shared_secondary_profile_with_independent_clearance_and_corner_limits
   tuning_status: validated_without_obstacles_default_seed
 
+visualization:
+  # Average of the smoothed inner/outer map perimeters is about 388 metres.
+  track_length_m: 388.0
+  trail_length_fraction: 0.5
+
 vehicles:
   - id: ego_racecar
     role: primary_vehicle

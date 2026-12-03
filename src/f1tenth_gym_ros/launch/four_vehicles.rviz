@@ -291,6 +291,21 @@ Visualization Manager:
     Use Fixed Frame: true
     Use rainbow: false
     Value: true
+  - Class: rviz_default_plugins/MarkerArray
+    Enabled: true
+    Name: Vehicle trails
+    Namespaces:
+      ego_racecar: true
+      opp_racecar: true
+      opp2_racecar: true
+      opp3_racecar: true
+    Topic:
+      Depth: 1
+      Durability Policy: Transient Local
+      History Policy: Keep Last
+      Reliability Policy: Reliable
+      Value: /vehicle_trails
+    Value: true
   Enabled: true
   Global Options:
     Background Color: 48; 48; 48
