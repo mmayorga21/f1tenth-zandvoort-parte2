@@ -1,4 +1,4 @@
-# Scenario specification; ROS integration is implemented in the next stage.
+# Four-vehicle scenario and runtime configuration.
 # Offsets are measured along the track heading, not the map's X/Y axes.
 schema_version: 1
 scenario: four_vehicles
@@ -19,6 +19,11 @@ maps:
     path_without_extension: src/f1tenth_gym_ros/maps/Zandvoort_map
     static_obstacles: 0
     implementation_order: 1
+    validation_scope: current_map_and_default_simulator_seed
+    accelerated_ten_laps_each_validated: true
+    ros_primary_ten_laps_validated: true
+    ros_all_four_ten_laps_validated: false
+    ros_trial_stop: requested_after_primary_finish
   with_obstacles:
     path_without_extension: src/f1tenth_gym_ros/maps/Zandvoort_obstacles
     static_obstacles: 5
@@ -40,8 +45,10 @@ controller:
   parameters_base: src/f1tenth_controller/config/obstacles.yaml
   primary_speed_scale: 1.0
   secondary_speed_scale: 0.5
+  wait_for_clearance: true
+  synchronize_commands: true
   speed_policy: shared_secondary_profile_with_independent_clearance_and_corner_limits
-  tuning_status: initial_values_pending_driving_validation
+  tuning_status: validated_without_obstacles_default_seed
 
 vehicles:
   - id: ego_racecar
@@ -93,6 +100,6 @@ compatibility:
   recordings_and_exports_location: outside_repository
 
 pending_implementation:
-  - validate_without_obstacles_then_with_five_obstacles
+  - validate_with_five_obstacles
   - verify_existing_two_vehicle_execution
   - extend_readme_with_four_vehicle_instructions_and_videos

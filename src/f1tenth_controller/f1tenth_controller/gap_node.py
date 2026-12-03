@@ -29,6 +29,11 @@ class GapFollower(Node):
         self.core = FollowGap(parameters)
         self.declare_parameter('speed_scale', 1.0)
         self.declare_parameter('vehicle_id', 'ego_racecar')
+        self.declare_parameter('wait_for_clearance', False)
+        self.wait_for_clearance = self.get_parameter('wait_for_clearance').value
+        self.declare_parameter('synchronize_commands', False)
+        self.synchronize_commands = self.get_parameter('synchronize_commands').value
+        self.latest_scan = None
         self.speed_scale = float(self.get_parameter('speed_scale').value)
         self.vehicle_id = self.get_parameter('vehicle_id').value
         if not math.isfinite(self.speed_scale) or not 0 < self.speed_scale <= 1:
@@ -58,6 +63,8 @@ class GapFollower(Node):
                                   status_timeout_s=self.gate.status_timeout,
                                   max_scan_age_s=self.max_scan_age)
         self.configuration.update(speed_scale=self.speed_scale, vehicle_id=self.vehicle_id)
+        self.configuration['wait_for_clearance'] = self.wait_for_clearance
+        self.configuration['synchronize_commands'] = self.synchronize_commands
         sources = [Path(__file__), Path(__file__).with_name('gap.py'),
                    Path(__file__).with_name('control_gate.py')]
         self.code_sha256 = hashlib.sha256(b''.join(p.read_bytes() for p in sources)).hexdigest()
@@ -67,6 +74,8 @@ class GapFollower(Node):
     def publish_command(self, speed=0.0, steering=0.0):
         msg = AckermannDriveStamped()
         msg.header.stamp = self.get_clock().now().to_msg()
+        if self.synchronize_commands and self.previous_stamp is not None:
+            msg.header.stamp.sec, msg.header.stamp.nanosec = divmod(self.previous_stamp, 1_000_000_000)
         msg.header.frame_id = self.vehicle_id + '/base_link'
         msg.drive.speed, msg.drive.steering_angle = float(speed), float(steering)
         self.drive.publish(msg)
@@ -81,10 +90,14 @@ class GapFollower(Node):
     def on_status(self, msg):
         try:
             status = json.loads(msg.data)
+            was_waiting = (self.gate.status or {}).get('awaiting_joint_start', False)
             old_identity, was_armed = self.gate.identity, self.gate.armed
             self.gate.on_status(status, time.monotonic())
             if old_identity != self.gate.identity or (was_armed and not self.gate.armed):
                 self.stop(self.gate.reason)
+            if (self.synchronize_commands and self.gate.armed and was_waiting
+                    and not status.get('awaiting_joint_start') and self.latest_scan is not None):
+                self.on_scan(self.latest_scan)
         except (ValueError, KeyError, TypeError):
             self.stop('invalid_simulator_status')
 
@@ -109,6 +122,7 @@ class GapFollower(Node):
             self.publish_command()
 
     def on_scan(self, scan):
+        self.latest_scan = scan
         stamp = scan.header.stamp.sec*1_000_000_000 + scan.header.stamp.nanosec
         now_ros = self.get_clock().now().nanoseconds
         age = (now_ros-stamp)/1e9
@@ -130,6 +144,8 @@ class GapFollower(Node):
             self.publish_command()
             return
         if self.previous_stamp is not None and stamp <= self.previous_stamp:
+            if self.synchronize_commands:
+                return
             self.stop('nonincreasing_scan_time')
             return
         dt = 0.01 if self.previous_stamp is None else (stamp-self.previous_stamp)/1e9
@@ -140,8 +156,20 @@ class GapFollower(Node):
             self.last_decision = Decision(reason='vehicle_finished', steering=self.last_decision.steering)
             self.publish_command(0., self.last_decision.steering)
             return
+        previous_decision = self.last_decision
         decision = self.core.decide(scan.ranges, scan.angle_min, scan.angle_increment,
                                     scan.range_min, scan.range_max, min(dt, 0.05))
+        if (self.wait_for_clearance and decision.front_clearance > 0.0
+                and decision.reason in ('no_safe_gap', 'front_obstacle_or_invalid_data')):
+            # A live sensor can legitimately see a temporarily blocked passage.
+            # Brake with the last steering command and keep observing traffic.
+            self.last_decision = replace(previous_decision, speed=0.0,
+                                         front_clearance=decision.front_clearance,
+                                         reason='waiting_for_clearance')
+            self.core.previous_steering = previous_decision.steering
+            self.core.previous_target = previous_decision.target_angle
+            self.publish_command(0.0, previous_decision.steering)
+            return
         self.last_decision = replace(decision, speed=decision.speed * self.speed_scale)
         if self.gate.status.get('controlled_stopping'):
             limit = self.gate.status['braking_speed_limit_mps']

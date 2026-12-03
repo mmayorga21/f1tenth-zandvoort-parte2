@@ -64,6 +64,7 @@ class GymBridge(Node):
             'event_log_path': '~/.ros/f1tenth_zandvoort/events.jsonl',
             'drive_timeout_s': 0.3, 'opponent_start_offset_m': 0.0,
             'target_laps': 10, 'stopping_deceleration_mps2': 6.0,
+            'synchronize_commands': False,
         }
         for name, value in defaults.items():
             self.declare_parameter(name, value)
@@ -78,6 +79,8 @@ class GymBridge(Node):
         self.specs = vehicle_specs(parameters)
         self.names = tuple(v.name for v in self.specs)
         self.multi = len(self.specs) > 1
+        self.synchronize_commands = bool(parameters['synchronize_commands']) and self.multi
+        self.last_ready_sensor_time = -np.inf
         self.start_poses = [list(v.start) for v in self.specs]
         self.drive_timeout_s = float(parameters['drive_timeout_s'])
         self.target_laps = parameters['target_laps']
@@ -160,6 +163,7 @@ class GymBridge(Node):
             'opponent_start_offset_m': parameters['opponent_start_offset_m'],
             'completion_policy': 'all_vehicles_target_laps' if self.multi else 'target_laps',
             'target_laps': self.target_laps,
+            'synchronize_commands': self.synchronize_commands,
             'stopping_deceleration_mps2': self.stopping_deceleration,
             'primary_finish_policy': 'stop_at_own_finish_gate' if self.multi else 'session_completion',
             'code_sha256': hashlib.sha256(b''.join(Path(__file__).with_name(n).read_bytes() for n in
@@ -191,6 +195,9 @@ class GymBridge(Node):
         if self.multi and msg.header.frame_id != vehicle+'/base_link':
             self.abort(vehicle+'_command_frame_mismatch')
             return
+        stamp = msg.header.stamp.sec*1_000_000_000+msg.header.stamp.nanosec
+        if self.synchronize_commands and stamp != self.session.time_ns:
+            return
         if not np.isfinite([msg.drive.speed, msg.drive.steering_angle]).all():
             if self.multi:
                 self.abort(vehicle+'_invalid_command')
@@ -200,7 +207,7 @@ class GymBridge(Node):
         self.commands[vehicle] = [msg.drive.steering_angle, msg.drive.speed]
         self.drive_received[vehicle] = self.now()
         if self.gate:
-            self.gate.on_drive(vehicle, self.now())
+            self.gate.on_drive(vehicle, self.now(), stamp)
         elif abs(msg.drive.speed) > 0:
             self.session.start()
 
@@ -224,6 +231,7 @@ class GymBridge(Node):
         if any(s['vehicle_collision'] for s in self.states.values()):
             self.session.mark_collision()
         self.last_sensor_time_ns = None
+        self.last_ready_sensor_time = -np.inf
         self.publish_status()
         self.timer_callback()
 
@@ -372,6 +380,7 @@ class GymBridge(Node):
                 self.gate.released = health is None
                 if released != self.gate.released:
                     self.clear_commands()
+                    self.last_sensor_time_ns = None
                     self.publish_status()
                 if self.gate.released and all(self.commands[v][1] > 0 for v in self.names):
                     self.session.start()
@@ -387,6 +396,11 @@ class GymBridge(Node):
                 self.abort('drive_timeout')
         if not self.session.can_step:
             return
+        if self.synchronize_commands:
+            if self.session.state == 'ready':
+                return
+            if not self.gate.commands_ready(self.session.time_ns):
+                return
         actions = [list(self.commands[v]) for v in self.names]
         if self.multi:
             for i, v in enumerate(self.names):
@@ -422,7 +436,11 @@ class GymBridge(Node):
 
     def timer_callback(self):
         if self.last_sensor_time_ns == self.session.time_ns:
-            return
+            replay_ready = (self.synchronize_commands and self.session.state == 'ready'
+                            and not self.gate.released and self.now()-self.last_ready_sensor_time >= .05)
+            if not replay_ready:
+                return
+        self.last_ready_sensor_time = self.now()
         self.last_sensor_time_ns = self.session.time_ns
         ts = self.sim_stamp()
         for i, v in enumerate(self.names):

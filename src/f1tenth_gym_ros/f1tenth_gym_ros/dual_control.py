@@ -46,11 +46,17 @@ class MultiControlGate:
         self.identity = identity
         self.released = False
         self.drive_received = dict.fromkeys(self.vehicles, -math.inf)
+        self.command_stamps = dict.fromkeys(self.vehicles, None)
         self.status_received = dict.fromkeys(self.vehicles, -math.inf)
         self.armed = dict.fromkeys(self.vehicles, False)
 
-    def on_drive(self, vehicle, now):
+    def on_drive(self, vehicle, now, stamp=None):
         self.drive_received[vehicle] = now
+        self.command_stamps[vehicle] = stamp
+
+    def commands_ready(self, stamp):
+        return (type(stamp) is int and stamp >= 0
+                and all(self.command_stamps[v] == stamp for v in self.vehicles))
 
     def on_controller(self, vehicle, status, now):
         self.status_received[vehicle] = now

@@ -64,6 +64,7 @@ def launch_nodes(context):
         with open(scenario_file) as stream:
             scenario = yaml.safe_load(stream)
         parameters.update(formation_parameters(scenario))
+        parameters['synchronize_commands'] = scenario['controller'].get('synchronize_commands', False)
         parameters['event_log_path'] = '~/.ros/f1tenth_zandvoort/four_vehicle_events.jsonl'
     selected_map = (LaunchConfiguration('map_path').perform(context)
                     or config_dict['bridge']['ros__parameters']['map_path'])

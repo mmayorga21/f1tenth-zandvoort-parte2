@@ -51,3 +51,19 @@ def test_every_controller_is_required_and_command_loss_invalidates(missing):
         if name != missing:
             gate.on_drive(name, 0.29)
     assert gate.health(0.31, publishers) == missing+'_drive_timeout'
+
+
+def test_physics_requires_all_commands_from_the_same_sensor_frame():
+    gate = MultiControlGate(('ego', 'opp', 'opp2', 'opp3'))
+    gate.reset(('run', 'session'))
+    assert not gate.commands_ready(0)
+    assert not gate.commands_ready(None)
+    for v in gate.vehicles[:-1]:
+        gate.on_drive(v, .1, 100_000_000)
+    gate.on_drive('opp3', .1, 90_000_000)
+    assert not gate.commands_ready(100_000_000)
+    gate.on_drive('opp3', .1, 100_000_000)
+    assert gate.commands_ready(100_000_000)
+    assert not gate.commands_ready(110_000_000)
+    gate.reset(('run', 'new_session'))
+    assert not gate.commands_ready(100_000_000)

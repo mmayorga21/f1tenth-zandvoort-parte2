@@ -44,7 +44,9 @@ def launch_nodes(context):
         scale = scenario['controller']['primary_speed_scale' if index == 0 else 'secondary_speed_scale']
         actions.append(Node(package='f1tenth_controller', executable='gap_follower',
             name='gap_follower', namespace=vehicle, output='screen',
-            parameters=[{**controller, 'vehicle_id': vehicle, 'speed_scale': scale}],
+            parameters=[{**controller, 'vehicle_id': vehicle, 'speed_scale': scale,
+                         'wait_for_clearance': scenario['controller'].get('wait_for_clearance', False),
+                         'synchronize_commands': scenario['controller'].get('synchronize_commands', False)}],
             remappings=[('/scan', spec.scan_topic), ('/drive', spec.drive_topic),
                         ('/sim/status', '/'+vehicle+'/sim/status'),
                         ('/controller/status', '/'+vehicle+'/controller/status'),
