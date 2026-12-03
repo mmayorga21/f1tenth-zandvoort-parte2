@@ -154,9 +154,11 @@ https://youtu.be/yoPjlcNOoIQ
 ## Topics records
 https://drive.google.com/drive/folders/10RJijksX7bvzLSpzatnYBRaoEOTDSkhy?usp=drive_link
 
-## 4. Four vehicles — Track without obstacles
+## 4. Four vehicles
 
 All four vehicles use Follow the Gap and must complete ten consecutive laps without collision. The blue vehicle must overtake the other three, which share the same speed configuration.
+
+Both scenarios use the same execution steps. Select the map when starting the simulator.
 
 ### 4.1. Start the simulation
 
@@ -166,11 +168,21 @@ In **terminal 1**:
 cd ~/F1Tenth-Repository-Parte2
 source /opt/ros/humble/setup.bash
 source install/setup.bash
+```
 
+For the **track without obstacles**:
+
+```bash
 ros2 launch f1tenth_controller four_vehicles.launch.py map_path:=Zandvoort_map
 ```
 
-Wait for RViz to display the track and all four vehicles. The controllers start disabled.
+For the **track with five obstacles**:
+
+```bash
+ros2 launch f1tenth_controller four_vehicles.launch.py map_path:=Zandvoort_obstacles
+```
+
+Run only one scenario at a time. Wait for RViz to display the selected map and all four vehicles. The controllers start disabled.
 
 ### 4.2. Open the lap displays
 
@@ -239,8 +251,16 @@ To end an attempt early, run in **terminal 6**:
 ros2 service call /sim/end_attempt std_srvs/srv/Trigger "{}"
 ```
 
-To start another attempt, repeat the reset and enable commands from section 4.3. To close the programs, press `Ctrl+C` in their terminals.
+To start another attempt on the same map, repeat the reset and enable commands from section 4.3.
+
+To change maps, stop the simulator in terminal 1 with `Ctrl+C`, then run the command for the other map from section 4.1. Repeat the reset and enable commands.
+
+To close the programs, press `Ctrl+C` in their terminals.
 
 ## Video — Four vehicles without obstacles
 
 https://youtu.be/DTP094bxtuU
+
+## Video — Four vehicles with obstacles
+
+https://youtu.be/iWTA1kBI9ak
