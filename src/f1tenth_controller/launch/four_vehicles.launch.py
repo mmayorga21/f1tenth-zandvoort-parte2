@@ -7,7 +7,8 @@ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, Opaq
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
-from f1tenth_gym_ros.vehicle_configuration import formation_parameters, vehicle_specs
+from f1tenth_gym_ros.vehicle_configuration import (
+    controller_parameters_for_map, formation_parameters, vehicle_specs)
 import yaml
 
 
@@ -31,12 +32,14 @@ def launch_nodes(context):
     specs = vehicle_specs(parameters)
     with open(LaunchConfiguration('params_file').perform(context)) as stream:
         controller = yaml.safe_load(stream)['gap_follower']['ros__parameters']
+    selected_map = LaunchConfiguration('map_path').perform(context)
+    controller = controller_parameters_for_map(scenario, selected_map, controller)
     with open(os.path.join(share, 'config', 'lap_tracker.yaml')) as stream:
         laps = yaml.safe_load(stream)['lap_tracker']['ros__parameters']
     actions = [IncludeLaunchDescription(PythonLaunchDescriptionSource(os.path.join(
         gym_share, 'launch', 'gym_bridge_launch.py')), launch_arguments={
             'scenario_file': scenario_file,
-            'map_path': LaunchConfiguration('map_path').perform(context),
+            'map_path': selected_map,
             'rviz': LaunchConfiguration('rviz').perform(context),
             'rviz_config': os.path.join(gym_share, 'launch', 'four_vehicles.rviz')}.items())]
     for index, spec in enumerate(specs):

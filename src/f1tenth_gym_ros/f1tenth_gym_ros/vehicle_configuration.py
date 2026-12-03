@@ -1,9 +1,20 @@
 """Vehicle bindings shared by the simulator and launch files."""
 from dataclasses import dataclass
+from pathlib import Path
 import math
 import re
 
 from .dual_control import following_pose
+
+
+def controller_parameters_for_map(scenario, map_path, base):
+    """Apply the selected scenario map's tuning without changing the base."""
+    parameters = dict(base)
+    for settings in scenario.get('maps', {}).values():
+        if Path(map_path).name == Path(settings['path_without_extension']).name:
+            parameters.update(settings.get('controller_overrides', {}))
+            break
+    return parameters
 
 
 @dataclass(frozen=True)

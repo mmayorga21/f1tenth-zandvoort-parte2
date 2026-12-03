@@ -3,8 +3,28 @@ import math
 
 import pytest
 
-from f1tenth_gym_ros.vehicle_configuration import formation_parameters, vehicle_specs
+from f1tenth_gym_ros.vehicle_configuration import (
+    controller_parameters_for_map, formation_parameters, vehicle_specs)
 from f1tenth_gym_ros.dual_control import MultiControlGate
+
+
+@pytest.mark.parametrize('map_path', ['obstacles', '/workspace/maps/obstacles'])
+def test_obstacle_tuning_is_selected_for_short_and_absolute_map_paths(map_path):
+    base = {'max_speed_mps': 12.0, 'lookahead_m': 1.4}
+    scenario = {'maps': {'with_obstacles': {
+        'path_without_extension': 'maps/obstacles',
+        'controller_overrides': {'lookahead_m': 1.0}}}}
+    assert controller_parameters_for_map(scenario, map_path, base) == {
+        'max_speed_mps': 12.0, 'lookahead_m': 1.0}
+    assert base['lookahead_m'] == 1.4
+
+
+def test_other_maps_retain_their_existing_controller_parameters():
+    base = {'max_speed_mps': 12.0, 'lookahead_m': 1.4}
+    scenario = {'maps': {'with_obstacles': {
+        'path_without_extension': 'maps/obstacles',
+        'controller_overrides': {'lookahead_m': 1.0}}}}
+    assert controller_parameters_for_map(scenario, 'original', base) == base
 
 
 def formation():

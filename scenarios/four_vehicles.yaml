@@ -28,6 +28,18 @@ maps:
     path_without_extension: src/f1tenth_gym_ros/maps/Zandvoort_obstacles
     static_obstacles: 5
     implementation_order: 2
+    validation_scope: current_map_and_default_simulator_seed
+    accelerated_ten_laps_each_validated: true
+    ros_primary_ten_laps_validated: true
+    ros_all_four_ten_laps_validated: false
+    ros_trial_stop: requested_after_primary_finish
+    controller_overrides:
+      lookahead_m: 1.0
+      safety_radius_m: 0.3
+      free_threshold_m: 0.7
+      heading_weight: 0.02
+      continuity_weight: 0.02
+      lateral_acceleration_limit_mps2: 7.0
 
 formation:
   reference_pose: [0.0, 0.0, 1.1954730407943466]
@@ -48,7 +60,7 @@ controller:
   wait_for_clearance: true
   synchronize_commands: true
   speed_policy: shared_secondary_profile_with_independent_clearance_and_corner_limits
-  tuning_status: validated_without_obstacles_default_seed
+  tuning_status: validated_both_maps_default_seed
 
 visualization:
   # Average of the smoothed inner/outer map perimeters is about 388 metres.
@@ -105,6 +117,4 @@ compatibility:
   recordings_and_exports_location: outside_repository
 
 pending_implementation:
-  - validate_with_five_obstacles
-  - verify_existing_two_vehicle_execution
-  - extend_readme_with_four_vehicle_instructions_and_videos
+  - document_four_vehicle_obstacle_execution
