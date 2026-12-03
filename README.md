@@ -153,3 +153,94 @@ https://youtu.be/yoPjlcNOoIQ
 
 ## Topics records
 https://drive.google.com/drive/folders/10RJijksX7bvzLSpzatnYBRaoEOTDSkhy?usp=drive_link
+
+## 4. Four vehicles — Track without obstacles
+
+All four vehicles use Follow the Gap and must complete ten consecutive laps without collision. The blue vehicle must overtake the other three, which share the same speed configuration.
+
+### 4.1. Start the simulation
+
+In **terminal 1**:
+
+```bash
+cd ~/F1Tenth-Repository-Parte2
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+
+ros2 launch f1tenth_controller four_vehicles.launch.py map_path:=Zandvoort_map
+```
+
+Wait for RViz to display the track and all four vehicles. The controllers start disabled.
+
+### 4.2. Open the lap displays
+
+Run these setup commands in **terminals 2, 3, 4 and 5**:
+
+```bash
+cd ~/F1Tenth-Repository-Parte2
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+```
+
+In **terminal 2**, open the blue vehicle's display:
+
+```bash
+ros2 run f1tenth_controller lap_display --ros-args \
+  -r __ns:=/ego_racecar -r /laps/status:=/ego_racecar/laps/status
+```
+
+In **terminal 3**, open the orange vehicle's display:
+
+```bash
+ros2 run f1tenth_controller lap_display --ros-args \
+  -r __ns:=/opp_racecar -r /laps/status:=/opp_racecar/laps/status
+```
+
+In **terminal 4**, open the green vehicle's display:
+
+```bash
+ros2 run f1tenth_controller lap_display --ros-args \
+  -r __ns:=/opp2_racecar -r /laps/status:=/opp2_racecar/laps/status
+```
+
+In **terminal 5**, open the purple vehicle's display:
+
+```bash
+ros2 run f1tenth_controller lap_display --ros-args \
+  -r __ns:=/opp3_racecar -r /laps/status:=/opp3_racecar/laps/status
+```
+
+### 4.3. Start the ten-lap attempt
+
+In **terminal 6**:
+
+```bash
+cd ~/F1Tenth-Repository-Parte2
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+
+ros2 service call /sim/reset std_srvs/srv/Trigger "{}"
+
+ros2 service call /ego_racecar/controller/enable std_srvs/srv/SetBool "{data: true}"
+ros2 service call /opp_racecar/controller/enable std_srvs/srv/SetBool "{data: true}"
+ros2 service call /opp2_racecar/controller/enable std_srvs/srv/SetBool "{data: true}"
+ros2 service call /opp3_racecar/controller/enable std_srvs/srv/SetBool "{data: true}"
+```
+
+Wait for each service response before running the next command. The attempt starts once all four controllers are ready.
+
+Each vehicle stops at its own finish line after completing ten laps. The session closes automatically once all four vehicles complete their laps and stop.
+
+### 4.4. Stop or repeat an attempt
+
+To end an attempt early, run in **terminal 6**:
+
+```bash
+ros2 service call /sim/end_attempt std_srvs/srv/Trigger "{}"
+```
+
+To start another attempt, repeat the reset and enable commands from section 4.3. To close the programs, press `Ctrl+C` in their terminals.
+
+## Video — Four vehicles without obstacles
+
+https://youtu.be/DTP094bxtuU
