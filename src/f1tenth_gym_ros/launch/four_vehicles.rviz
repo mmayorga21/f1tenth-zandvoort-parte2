@@ -96,7 +96,7 @@ Visualization Manager:
     Axis: X
     Channel Name: intensity
     Class: rviz_default_plugins/LaserScan
-    Color: 255; 80; 80
+    Color: 77; 145; 255
     Color Transformer: FlatColor
     Decay Time: 0
     Enabled: true
@@ -118,7 +118,7 @@ Visualization Manager:
       Reliability Policy: Reliable
       Value: /ego_racecar/scan
     Use Fixed Frame: true
-    Use rainbow: true
+    Use rainbow: false
     Value: true
   - Alpha: 1
     Class: rviz_default_plugins/RobotModel
@@ -153,7 +153,7 @@ Visualization Manager:
     Axis: X
     Channel Name: intensity
     Class: rviz_default_plugins/LaserScan
-    Color: 255; 80; 80
+    Color: 255; 145; 26
     Color Transformer: FlatColor
     Decay Time: 0
     Enabled: true
@@ -175,7 +175,7 @@ Visualization Manager:
       Reliability Policy: Reliable
       Value: /opp_racecar/scan
     Use Fixed Frame: true
-    Use rainbow: true
+    Use rainbow: false
     Value: true
   - Alpha: 1
     Class: rviz_default_plugins/RobotModel
@@ -210,7 +210,7 @@ Visualization Manager:
     Axis: X
     Channel Name: intensity
     Class: rviz_default_plugins/LaserScan
-    Color: 255; 80; 80
+    Color: 51; 217; 77
     Color Transformer: FlatColor
     Decay Time: 0
     Enabled: true
@@ -232,7 +232,7 @@ Visualization Manager:
       Reliability Policy: Reliable
       Value: /opp2_racecar/scan
     Use Fixed Frame: true
-    Use rainbow: true
+    Use rainbow: false
     Value: true
   - Alpha: 1
     Class: rviz_default_plugins/RobotModel
@@ -267,7 +267,7 @@ Visualization Manager:
     Axis: X
     Channel Name: intensity
     Class: rviz_default_plugins/LaserScan
-    Color: 255; 80; 80
+    Color: 166; 77; 230
     Color Transformer: FlatColor
     Decay Time: 0
     Enabled: true
@@ -289,7 +289,7 @@ Visualization Manager:
       Reliability Policy: Reliable
       Value: /opp3_racecar/scan
     Use Fixed Frame: true
-    Use rainbow: true
+    Use rainbow: false
     Value: true
   Enabled: true
   Global Options:
