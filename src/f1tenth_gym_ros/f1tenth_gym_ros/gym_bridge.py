@@ -438,7 +438,12 @@ class GymBridge(Node):
         if self.last_sensor_time_ns == self.session.time_ns:
             replay_ready = (self.synchronize_commands and self.session.state == 'ready'
                             and not self.gate.released and self.now()-self.last_ready_sensor_time >= .05)
-            if not replay_ready:
+            # A best-effort scan can be dropped. Retry the frozen frame while
+            # waiting for its commands, without stepping physics or sensor RNG.
+            replay_running = (self.synchronize_commands and self.session.state == 'running'
+                              and not self.gate.commands_ready(self.session.time_ns)
+                              and self.now()-self.last_ready_sensor_time >= .05)
+            if not (replay_ready or replay_running):
                 return
         self.last_ready_sensor_time = self.now()
         self.last_sensor_time_ns = self.session.time_ns

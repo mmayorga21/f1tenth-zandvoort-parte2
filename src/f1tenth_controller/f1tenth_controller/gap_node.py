@@ -145,6 +145,10 @@ class GapFollower(Node):
             return
         if self.previous_stamp is not None and stamp <= self.previous_stamp:
             if self.synchronize_commands:
+                if stamp == self.previous_stamp:
+                    # Retry the exact decision if its command was lost. Never
+                    # run the filter or acceleration ramp twice for one frame.
+                    self.publish_command(self.last_decision.speed, self.last_decision.steering)
                 return
             self.stop('nonincreasing_scan_time')
             return

@@ -56,10 +56,21 @@ def test_invalid_front_data_still_disarms_when_waiting_is_enabled(distance):
     node.stop.assert_called_once_with('front_obstacle_or_invalid_data')
 
 
-def test_synchronized_duplicate_scan_is_ignored_without_reusing_it_as_a_new_command():
+def test_synchronized_duplicate_retries_exact_command_without_recomputing():
     node = controller(True)
     node.synchronize_commands = True
     node.previous_stamp = 1_000_000_000
+    node.core.decide = Mock(side_effect=AssertionError('Duplicate must not advance the controller'))
+    GapFollower.on_scan(node, scan(6.0))
+    node.publish_command.assert_called_once_with(1.0, .12)
+    node.core.decide.assert_not_called()
+    node.stop.assert_not_called()
+
+
+def test_synchronized_older_scan_cannot_retry_a_command_for_a_newer_frame():
+    node = controller(True)
+    node.synchronize_commands = True
+    node.previous_stamp = 1_010_000_000
     GapFollower.on_scan(node, scan(6.0))
     node.publish_command.assert_not_called()
     node.stop.assert_not_called()
