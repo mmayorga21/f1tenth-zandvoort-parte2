@@ -34,11 +34,11 @@ def finish_speed_limit(pose, start, laps, target, deceleration, stop_offset=.1):
     return max(0., math.sqrt(response*response+2*deceleration*distance)-response)
 
 
-class DualControlGate:
+class MultiControlGate:
     def __init__(self, vehicles, drive_timeout=.3, status_timeout=.5):
         self.vehicles = tuple(vehicles)
-        if len(self.vehicles) != 2 or len(set(self.vehicles)) != 2:
-            raise ValueError('Two distinct vehicle identifiers are required')
+        if len(self.vehicles) < 2 or len(set(self.vehicles)) != len(self.vehicles):
+            raise ValueError('At least two distinct vehicle identifiers are required')
         self.drive_timeout, self.status_timeout = drive_timeout, status_timeout
         self.reset(None)
 
@@ -70,3 +70,7 @@ class DualControlGate:
             if not self.armed[vehicle]:
                 return vehicle + '_controller_disabled'
         return None
+
+
+# Keep the existing import usable by the two-vehicle scripts.
+DualControlGate = MultiControlGate

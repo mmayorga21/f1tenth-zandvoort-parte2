@@ -108,8 +108,8 @@ class SimulationSession:
 
     def request_joint_completion(self, measurements, vehicles, target):
         if (self.state != 'running' or self.valid is not True or self.paused
-                or self.completion_requested or len(vehicles) != 2
-                or len(set(vehicles)) != 2 or type(target) is not int or target < 1):
+                or self.completion_requested or len(vehicles) < 2
+                or len(set(vehicles)) != len(vehicles) or type(target) is not int or target < 1):
             return False
         for vehicle in vehicles:
             laps = measurements.get(vehicle, {})
@@ -117,7 +117,7 @@ class SimulationSession:
                     or not self.valid_finish(laps)):
                 return False
         self.completion_requested = True
-        self.emit('both_targets_completed')
+        self.emit('both_targets_completed' if len(vehicles) == 2 else 'all_targets_completed')
         return True
 
     def finish_if_stopped(self, speed):

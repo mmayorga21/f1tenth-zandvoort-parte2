@@ -147,3 +147,23 @@ class SessionTests(unittest.TestCase):
         self.assertTrue(session.finish_if_stopped(0.))
         self.assertTrue(session.valid)
         self.assertEqual(session.end_reason, 'target_laps_completed')
+
+    def test_four_car_finish_waits_for_every_fresh_measurement(self):
+        session = SimulationSession(.01)
+        session.start()
+        vehicles = ('ego', 'opp', 'opp2', 'opp3')
+        measurements = {v: {**self.completion_status(session), 'vehicle_id': v} for v in vehicles}
+        for missing in vehicles:
+            incomplete = {v: status for v, status in measurements.items() if v != missing}
+            self.assertFalse(session.request_joint_completion(incomplete, vehicles, 10))
+        for _ in range(101):
+            session.step()
+        for v in vehicles[:-1]:
+            measurements[v]['sim_time_ns'] = session.time_ns
+        self.assertFalse(session.request_joint_completion(measurements, vehicles, 10))
+        measurements['opp3']['sim_time_ns'] = session.time_ns
+        self.assertTrue(session.request_joint_completion(measurements, vehicles, 10))
+        self.assertFalse(session.finish_if_stopped(.03))
+        self.assertTrue(session.finish_if_stopped(.01))
+        self.assertEqual(session.end_reason, 'target_laps_completed')
+        self.assertTrue(session.valid)

@@ -2,7 +2,15 @@
 # Offsets are measured along the track heading, not the map's X/Y axes.
 schema_version: 1
 scenario: four_vehicles
-runtime_ready: false
+runtime_ready: true
+integration_ready: true
+ten_lap_runtime_validated: false
+
+integration:
+  launch: ros2 launch f1tenth_controller four_vehicles.launch.py
+  default_map: without_obstacles
+  validation: scripts/validate_four_vehicle_ros.py
+  completion: automatic_after_all_reach_target_and_stop
 
 maps:
   without_obstacles:
@@ -83,9 +91,7 @@ compatibility:
   recordings_and_exports_location: outside_repository
 
 pending_implementation:
-  - generalize_ros_bridge_and_start_barrier
-  - launch_four_controllers_and_lap_trackers
-  - display_four_vehicle_models_and_sensor_frames
+  - visually_review_without_obstacles_in_rviz
   - validate_without_obstacles_then_with_five_obstacles
   - verify_existing_two_vehicle_execution
   - extend_readme_with_four_vehicle_instructions_and_videos

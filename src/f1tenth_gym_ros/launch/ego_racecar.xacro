@@ -13,14 +13,16 @@
   <xacro:property name="laser_distance_from_base_link" value="0.275" />
   <xacro:property name="laser_height" value="0.05" />
   <xacro:property name="laser_radius" value="0.026" />
-  <xacro:property name="car_name" value="ego_racecar" />
+  <xacro:arg name="car_name" default="ego_racecar" />
+  <xacro:arg name="body_rgba" default="0.3 0.57 1.0 1.0" />
+  <xacro:property name="car_name" value="$(arg car_name)" />
 
   <material name="black">
     <color rgba="0.2 0.2 0.2 1."/>
   </material>
 
   <material name="blue">
-    <color rgba="0.3 0.57 1. 1."/>
+    <color rgba="$(arg body_rgba)"/>
   </material>
 
   <link name="${car_name}/base_link">
