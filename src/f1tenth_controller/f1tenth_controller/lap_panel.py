@@ -72,9 +72,12 @@ def format_panel(status, width=78, height=26):
             lines.append(f'{index+1:>6}       {format_time(times[index])}')
     reason = REASONS.get(status['reason'], status['reason'])
     if status['state'] == 'ready' and status.get('awaiting_joint_start'):
-        reason = 'Enable both controllers to start together'
+        count = status.get('vehicle_count', 2)
+        reason = ('Enable both controllers to start together' if count == 2 else
+                  f'Enable all {count} controllers to start together')
     elif status.get('vehicle_id') and status['state'] == 'running' and status['target_reached']:
-        reason = 'Target completed; waiting for the other vehicle'
+        reason = ('Target completed; waiting for the other vehicle' if status.get('vehicle_count', 2) == 2
+                  else 'Target completed; waiting for remaining vehicles')
     lines += ['', reason]
     if status['pause_used']:
         lines.append('This attempt was paused')

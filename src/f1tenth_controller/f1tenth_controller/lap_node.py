@@ -159,6 +159,7 @@ class LapTracker(Node):
         if self.vehicle_id:
             status['vehicle_id'] = self.vehicle_id
             status['awaiting_joint_start'] = self.latest_source.get('awaiting_joint_start', False)
+            status['vehicle_count'] = self.latest_source.get('configuration', {}).get('num_agents', 1)
         self.publisher.publish(String(data=json.dumps(status)))
         if self.display:
             size = shutil.get_terminal_size(fallback=(78, 26))

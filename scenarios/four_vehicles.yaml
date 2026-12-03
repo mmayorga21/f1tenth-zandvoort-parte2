@@ -4,6 +4,8 @@ schema_version: 1
 scenario: four_vehicles
 runtime_ready: true
 integration_ready: true
+visualization_ready: true
+short_start_stop_validated: true
 ten_lap_runtime_validated: false
 
 integration:
@@ -91,7 +93,6 @@ compatibility:
   recordings_and_exports_location: outside_repository
 
 pending_implementation:
-  - visually_review_without_obstacles_in_rviz
   - validate_without_obstacles_then_with_five_obstacles
   - verify_existing_two_vehicle_execution
   - extend_readme_with_four_vehicle_instructions_and_videos
