@@ -264,3 +264,7 @@ https://youtu.be/DTP094bxtuU
 ## Video — Four vehicles with obstacles
 
 https://youtu.be/iWTA1kBI9ak
+
+## Topics records
+
+https://drive.google.com/drive/folders/1Vm0C5jBZamgdOMHkTqqmzsqlTjDDHJf3?usp=sharing
