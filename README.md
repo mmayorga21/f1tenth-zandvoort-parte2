@@ -261,7 +261,7 @@ To close the programs, press `Ctrl+C` in their terminals.
 
 https://youtu.be/DTP094bxtuU
 
-## Video — Four vehicles with obstacles
+## Video — Four vehicles with obstacles (minute 7:50)
 
 https://youtu.be/iWTA1kBI9ak
 
